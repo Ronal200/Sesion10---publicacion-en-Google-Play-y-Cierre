@@ -13,25 +13,49 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      # 1. Descargar repositorio
       - name: Descargar repositorio
         uses: actions/checkout@v4
 
+      # 2. Configurar Flutter
       - name: Configurar Flutter
         uses: subosito/flutter-action@v2
         with:
           channel: stable
+          cache: true
 
+      # 3. Obtener dependencias
       - name: Obtener dependencias
         run: flutter pub get
 
+      # 4. Configurar Firebase
+      - name: Configurar Firebase
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -z "$GOOGLE_SERVICES_JSON" ]; then
+            echo "ERROR: Falta configurar el secreto GOOGLE_SERVICES_JSON"
+            exit 1
+          fi
+          printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/google-services.json
+
+      # 5. Analizar proyecto
       - name: Analizar proyecto
         run: flutter analyze --no-fatal-infos
 
+      # 6. Ejecutar pruebas
+      - name: Ejecutar pruebas
+        run: flutter test
+
+      # 7. Compilar APK
       - name: Compilar APK
         run: flutter build apk --debug
 
+      # 8. Guardar artefacto
       - name: Guardar artefacto
         uses: actions/upload-artifact@v4
         with:
           name: wallet-unsaac-apk
           path: build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
