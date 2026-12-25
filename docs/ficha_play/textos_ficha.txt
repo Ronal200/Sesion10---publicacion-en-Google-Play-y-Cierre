@@ -1,0 +1,18 @@
+NOMBRE DE LA APLICACIÓN: Wallet UNSAAC
+
+DESCRIPCIÓN BREVE: Gestiona tus movimientos, consulta tu saldo y revisa el clima de Cusco.
+
+DESCRIPCIÓN COMPLETA:
+
+Wallet UNSAAC es una aplicación móvil diseñada para facilitar la gestión y consulta de información financiera personal.
+
+CARACTERÍSTICAS PRINCIPALES:
+
+Billetera: registra y consulta tus movimientos financieros.
+Panel principal: visualiza información resumida de tu actividad.
+Clima: consulta información meteorológica de Cusco.
+Autenticación: accede a tu cuenta de manera segura.
+Configuración: personaliza las preferencias de la aplicación.
+Una herramienta práctica para organizar y consultar tu información desde tu dispositivo móvil.
+
+CORREO DE CONTACTO: 174941@unsaac.edu.pe

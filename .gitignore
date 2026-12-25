@@ -123,3 +123,5 @@ credentials/
 node_modules/
 
 lib/firebase_options.dart
+
+android/keystore/
