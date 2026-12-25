@@ -1,0 +1,37 @@
+
+name: Flutter CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Obtener dependencias
+        run: flutter pub get
+
+      - name: Analizar proyecto
+        run: flutter analyze
+
+      - name: Compilar APK
+        run: flutter build apk --debug
+
+      - name: Guardar artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: wallet-unsaac-apk
+          path: build/app/outputs/flutter-apk/app-debug.apk
