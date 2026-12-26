@@ -8,6 +8,7 @@ class ThemePreferences {
   final SharedPreferences _preferences;
 
   static const String _themeKey = 'wallet.theme_mode';
+  static const String _seedKey = 'wallet.seed_color';
 
   /// Recupera el tema guardado.
   /// Si no existe o está corrupto, utiliza ThemeMode.system.
@@ -20,6 +21,18 @@ class ThemePreferences {
   /// Guarda el modo seleccionado.
   Future<void> saveMode(ThemeMode mode) async {
     await _preferences.setString(_themeKey, mode.name);
+  }
+
+  /// Color guardado por una cuenta, o null si nunca eligió uno.
+  Color? loadSeedColor(String userId) {
+    final int? value = _preferences.getInt('$_seedKey.$userId');
+
+    return value == null ? null : Color(value);
+  }
+
+  /// Guarda el color elegido por una cuenta.
+  Future<void> saveSeedColor(String userId, Color color) async {
+    await _preferences.setInt('$_seedKey.$userId', color.toARGB32());
   }
 
   /// Convierte el nombre almacenado en ThemeMode.

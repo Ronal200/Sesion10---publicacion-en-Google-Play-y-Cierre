@@ -31,6 +31,7 @@ import 'package:go_router/go_router.dart';
 import 'package:wallet_unsaac/features/weather/presentation/widgets/weather_card.dart';
 import 'package:wallet_unsaac/features/exchange/presentation/widgets/exchange_card.dart';
 import 'package:wallet_unsaac/features/account/presentation/widgets/account_card.dart';
+import 'package:wallet_unsaac/features/wallet/presentation/pages/movement_history_page.dart';
 
 /// Colores disponibles para personalizar la aplicación.
 class _SeedColorOption {
@@ -712,7 +713,13 @@ class _MovementsView extends StatelessWidget {
             ),
             TextButton(
               onPressed: () {
-                onComingSoon('El historial completo');
+                Navigator.of(context, rootNavigator: true).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => MovementHistoryPage(
+                      hideAmount: privacyState.hidden,
+                    ),
+                  ),
+                );
               },
               child: const Text('Ver todos'),
             ),

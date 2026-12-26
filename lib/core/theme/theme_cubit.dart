@@ -13,6 +13,11 @@ class ThemeCubit extends Cubit<ThemeState> {
   final ThemeMode initialMode;
   final ThemePreferences? preferences;
 
+  static const Color _defaultSeed = Color(0xFF7A1F2B);
+
+  /// Cuenta con sesión iniciada; null si no hay sesión.
+  String? _userId;
+
   /// Recorre los modos claro → oscuro → sistema → claro.
   Future<void> toggle() async {
     final ThemeMode nextMode;
@@ -43,8 +48,21 @@ class ThemeCubit extends Cubit<ThemeState> {
     await setMode(ThemeMode.system);
   }
 
-  /// Cambia el color semilla sin modificar el modo actual.
-  void setSeedColor(Color color) {
+  /// Aplica el color de la cuenta; sin sesión vuelve al granate.
+  void useUser(String? userId) {
+    _userId = userId;
+    final Color? saved = userId == null
+        ? null
+        : preferences?.loadSeedColor(userId);
+    emit(state.copyWith(seedColor: saved ?? _defaultSeed));
+  }
+
+  /// Cambia el color semilla y lo guarda para la cuenta actual.
+  Future<void> setSeedColor(Color color) async {
     emit(state.copyWith(seedColor: color));
+    final String? userId = _userId;
+    if (userId != null) {
+      await preferences?.saveSeedColor(userId, color);
+    }
   }
 }

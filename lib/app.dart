@@ -160,6 +160,11 @@ class _WalletViewState extends State<_WalletView> {
       authBloc: context.read<AuthBloc>(),
       firebaseStatus: widget.firebaseStatus,
     );
+    // Por si la sesión ya estaba restaurada antes de escuchar cambios.
+    final authState = context.read<AuthBloc>().state;
+    if (authState is AuthAuthenticated) {
+      context.read<ThemeCubit>().useUser(authState.user.uid);
+    }
   }
 
   @override
@@ -176,7 +181,12 @@ class _WalletViewState extends State<_WalletView> {
   void _onSessionChanged(BuildContext context, AuthState state) {
     if (state is AuthAuthenticated) {
       _hadSession = true;
+      context.read<ThemeCubit>().useUser(state.user.uid);
       return;
+    }
+
+    if (state is AuthUnauthenticated) {
+      context.read<ThemeCubit>().useUser(null);
     }
 
     if (state is AuthUnauthenticated && _hadSession) {
