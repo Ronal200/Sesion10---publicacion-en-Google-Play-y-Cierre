@@ -1,9 +1,8 @@
-
 name: Flutter CI
 
 on:
   push:
-    branches: [main, master]
+    branches: [main, master, sesion-10]
   pull_request:
     branches: [main, master]
   workflow_dispatch:
@@ -13,22 +12,18 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      # 1. Descargar repositorio
       - name: Descargar repositorio
         uses: actions/checkout@v4
 
-      # 2. Configurar Flutter
       - name: Configurar Flutter
         uses: subosito/flutter-action@v2
         with:
           channel: stable
           cache: true
 
-      # 3. Obtener dependencias
       - name: Obtener dependencias
         run: flutter pub get
 
-      # 4. Configurar Firebase
       - name: Configurar Firebase
         env:
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
@@ -39,23 +34,37 @@ jobs:
           fi
           printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/google-services.json
 
-      # 5. Analizar proyecto
+      - name: Configurar firma
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          KEY_PROPERTIES_B64: ${{ secrets.KEY_PROPERTIES_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ] && [ -n "$KEY_PROPERTIES_B64" ]; then
+            mkdir -p android/keystore
+            echo "$KEYSTORE_B64" | base64 -d > android/keystore/wallet-unsaac.jks
+            echo "$KEY_PROPERTIES_B64" | base64 -d > android/key.properties
+          else
+            echo "::warning::Sin secretos de firma: el AAB saldra firmado con debug"
+          fi
+
       - name: Analizar proyecto
         run: flutter analyze --no-fatal-infos
 
-      # 6. Ejecutar pruebas
       - name: Ejecutar pruebas
         run: flutter test
 
-      # 7. Compilar APK
-      - name: Compilar APK
-        run: flutter build apk --flavor prod
+      - name: Compilar AAB
+        run: flutter build appbundle --flavor prod --release --obfuscate --split-debug-info=build/symbols
 
-      # 8. Guardar artefacto
+      - name: Revisar firma
+        run: keytool -printcert -jarfile build/app/outputs/bundle/prodRelease/app-prod-release.aab | grep -E "Owner|SHA256"
+
       - name: Guardar artefacto
         uses: actions/upload-artifact@v4
         with:
-          name: wallet-unsaac-apk
-          path: build/app/outputs/flutter-apk/app-prod-debug.apk
+          name: wallet-unsaac-aab
+          path: |
+            build/app/outputs/bundle/prodRelease/app-prod-release.aab
+            build/symbols
           if-no-files-found: error
           retention-days: 7
