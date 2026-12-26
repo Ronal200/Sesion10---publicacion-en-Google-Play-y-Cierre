@@ -49,13 +49,13 @@ jobs:
 
       # 7. Compilar APK
       - name: Compilar APK
-        run: flutter build apk --debug
+        run: flutter build apk --flavor prod
 
       # 8. Guardar artefacto
       - name: Guardar artefacto
         uses: actions/upload-artifact@v4
         with:
           name: wallet-unsaac-apk
-          path: build/app/outputs/flutter-apk/app-debug.apk
+          path: build/app/outputs/flutter-apk/app-prod-debug.apk
           if-no-files-found: error
           retention-days: 7
